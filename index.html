@@ -1,0 +1,795 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VoiceForge — AI Voiceover Studio</title>
+    <meta
+      name="description"
+      content="Free AI voiceover generator — 10 styles, Hindi & English neural voices."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      :root {
+        --bg: #0b0b0e;
+        --surface: #131318;
+        --surface2: #1a1a21;
+        --border: #23232e;
+        --border-hi: #32323f;
+        --text: #ececf1;
+        --muted: #9a9aa6;
+        --dim: #5e5e6a;
+        --accent: #ff6a3d;
+        --accent-soft: rgba(255, 106, 61, 0.12);
+        --ok: #4ade80;
+        --err: #f87171;
+        --wait: #fbbf24;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      ::selection {
+        background: rgba(255, 106, 61, 0.35);
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #26262f;
+        border-radius: 99px;
+        border: 2px solid var(--bg);
+      }
+
+      body {
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        -webkit-font-smoothing: antialiased;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          700px 320px at 75% -5%,
+          rgba(255, 106, 61, 0.08),
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+
+      .wrap {
+        max-width: 740px;
+        margin: 0 auto;
+        padding: 24px 20px 40px;
+      }
+
+      /* ---------- top bar ---------- */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 2px 22px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand svg {
+        display: block;
+      }
+      .brand .name {
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 19px;
+        letter-spacing: -0.02em;
+      }
+      .brand .tag {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+        border: 1px solid rgba(255, 106, 61, 0.4);
+        border-radius: 5px;
+        padding: 2.5px 7px;
+        margin-left: 2px;
+        transform: translateY(-1px);
+      }
+      .nav-pill {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--dim);
+        border: 1px solid var(--border);
+        border-radius: 99px;
+        padding: 5px 12px;
+      }
+
+      /* ---------- card ---------- */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      .sec {
+        padding: 22px 26px;
+      }
+      .sec + .sec {
+        border-top: 1px solid var(--border);
+      }
+
+      .sec-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+      }
+      .sec-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .hint {
+        font-size: 11px;
+        color: var(--dim);
+      }
+      kbd {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        color: var(--muted);
+        background: var(--surface2);
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        border-radius: 5px;
+        padding: 2px 6px;
+      }
+
+      /* ---------- script ---------- */
+      textarea {
+        width: 100%;
+        min-height: 150px;
+        resize: vertical;
+        background: #0e0e13;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px 16px;
+        font-family: "Inter", sans-serif;
+        font-size: 15px;
+        line-height: 1.65;
+        transition: border-color 0.15s;
+      }
+      textarea:focus {
+        outline: none;
+        border-color: rgba(255, 106, 61, 0.55);
+      }
+      textarea::placeholder {
+        color: var(--dim);
+      }
+
+      .meta-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .samples {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .mono-label {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      .sample {
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-family: "Inter", sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--muted);
+        padding: 2px 0;
+        border-bottom: 1px dotted var(--border-hi);
+        transition: color 0.15s;
+      }
+      .sample:hover {
+        color: var(--accent);
+        border-bottom-color: var(--accent);
+      }
+      #counter {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--dim);
+      }
+
+      /* ---------- style chips ---------- */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        font-family: "Inter", sans-serif;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--muted);
+        background: transparent;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 13px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .chip:hover {
+        color: var(--text);
+        border-color: var(--border-hi);
+      }
+      .chip.active {
+        color: var(--accent);
+        border-color: rgba(255, 106, 61, 0.55);
+        background: var(--accent-soft);
+      }
+
+      /* ---------- tuning ---------- */
+      .tune-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .tune-col.full {
+        grid-column: 1 / -1;
+      }
+      .selectwrap {
+        position: relative;
+      }
+      select {
+        width: 100%;
+        appearance: none;
+        -webkit-appearance: none;
+        background: #0e0e13
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239a9aa6' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E")
+          no-repeat right 13px center;
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 11px 38px 11px 13px;
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      select:hover {
+        border-color: var(--border-hi);
+      }
+      select:focus {
+        outline: none;
+        border-color: rgba(255, 106, 61, 0.55);
+      }
+
+      .slider-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 9px;
+      }
+      .val {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        background: #23232c;
+        border-radius: 99px;
+        cursor: pointer;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--text);
+        border: 3px solid var(--surface);
+        box-shadow: 0 0 0 1px var(--border-hi);
+        transition: background 0.15s;
+      }
+      input[type="range"]::-webkit-slider-thumb:hover {
+        background: var(--accent);
+      }
+      input[type="range"]::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--text);
+        border: 3px solid var(--surface);
+        box-shadow: 0 0 0 1px var(--border-hi);
+      }
+
+      /* ---------- actions ---------- */
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      button.primary {
+        flex: 1;
+        height: 52px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #180a05;
+        font-family: "Space Grotesk", sans-serif;
+        font-weight: 700;
+        font-size: 15.5px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      button.primary:hover:not(:disabled) {
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+      }
+      button.primary:active:not(:disabled) {
+        transform: translateY(0);
+      }
+      button.primary:disabled {
+        opacity: 0.65;
+        cursor: wait;
+        transform: none;
+      }
+
+      .status {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 12px;
+        color: var(--dim);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+      }
+      .status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+      }
+      .status.ok {
+        color: var(--ok);
+      }
+      .status.err {
+        color: var(--err);
+      }
+      .status.wait {
+        color: var(--wait);
+      }
+
+      /* ---------- output ---------- */
+      audio {
+        width: 100%;
+        color-scheme: dark;
+        margin-bottom: 14px;
+      }
+      button.ghost {
+        width: 100%;
+        height: 46px;
+        border-radius: 11px;
+        background: var(--surface2);
+        color: var(--text);
+        border: 1px solid var(--border-hi);
+        font-family: "Inter", sans-serif;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color 0.15s;
+      }
+      button.ghost:hover {
+        border-color: rgba(255, 106, 61, 0.6);
+        color: var(--accent);
+      }
+      button.ghost:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      button.ghost:disabled:hover {
+        border-color: var(--border-hi);
+        color: var(--text);
+      }
+
+      footer {
+        text-align: center;
+        padding: 30px 0 6px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 11px;
+        color: var(--dim);
+      }
+
+      @media (max-width: 600px) {
+        .sec {
+          padding: 18px 16px;
+        }
+        .tune-grid {
+          grid-template-columns: 1fr;
+        }
+        .actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .status {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav>
+        <div class="brand">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="1" y="8" width="2.6" height="6" rx="1.3" fill="#ff6a3d" />
+            <rect
+              x="6"
+              y="5"
+              width="2.6"
+              height="12"
+              rx="1.3"
+              fill="#ff6a3d"
+              opacity=".75"
+            />
+            <rect
+              x="11"
+              y="1"
+              width="2.6"
+              height="20"
+              rx="1.3"
+              fill="#ff6a3d"
+              opacity=".55"
+            />
+            <rect
+              x="16"
+              y="6"
+              width="2.6"
+              height="10"
+              rx="1.3"
+              fill="#ff6a3d"
+              opacity=".35"
+            />
+          </svg>
+          <span class="name">VoiceForge</span>
+          <span class="tag">studio</span>
+        </div>
+        <span class="nav-pill">v2.1 · free forever</span>
+      </nav>
+
+      <main class="card">
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-label">01 · Script</span>
+            <span class="hint"
+              ><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</span
+            >
+          </div>
+          <textarea
+            id="text"
+            placeholder="Paste your script here — kahani, YouTube intro, ad, kuch bhi..."
+          ></textarea>
+          <div class="meta-row">
+            <div class="samples">
+              <span class="mono-label">Try</span>
+              <button class="sample" data-s="0">👻 Horror story</button>
+              <button class="sample" data-s="1">🎬 YouTube intro</button>
+              <button class="sample" data-s="2">📢 Hindi ad</button>
+            </div>
+            <span id="counter">0 chars</span>
+          </div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-label">02 · Style</span>
+            <span class="hint"
+              >style ke baad bhi sliders se fine-tune kar sakte ho</span
+            >
+          </div>
+          <div class="chips" id="chips"></div>
+        </section>
+
+        <section class="sec">
+          <div class="sec-head">
+            <span class="sec-label">03 · Voice &amp; Tuning</span>
+          </div>
+          <div class="tune-grid">
+            <div class="tune-col full">
+              <div class="slider-row">
+                <span class="mono-label">Neural voice</span>
+              </div>
+              <div class="selectwrap"><select id="voiceSelect"></select></div>
+            </div>
+            <div>
+              <div class="slider-row">
+                <span class="mono-label">Speed</span>
+                <span class="val" id="rateVal">0%</span>
+              </div>
+              <input
+                type="range"
+                id="rate"
+                min="-50"
+                max="50"
+                step="10"
+                value="0"
+              />
+            </div>
+            <div>
+              <div class="slider-row">
+                <span class="mono-label">Pitch</span>
+                <span class="val" id="pitchVal">+0Hz</span>
+              </div>
+              <input
+                type="range"
+                id="pitch"
+                min="-50"
+                max="50"
+                step="1"
+                value="0"
+              />
+            </div>
+          </div>
+        </section>
+
+        <section class="sec actions">
+          <button id="genBtn" class="primary">Generate Voiceover</button>
+          <div id="status" class="status">Ready</div>
+        </section>
+
+        <section class="sec" id="output" style="display: none">
+          <div class="sec-head"><span class="sec-label">04 · Output</span></div>
+          <audio id="player" controls></audio>
+          <button id="dlBtn" class="ghost" disabled>⏬ Download MP3</button>
+        </section>
+      </main>
+
+      <footer>
+        VoiceForge — free forever · Hindi + English neural voices · no login, no
+        API key
+      </footer>
+    </div>
+
+    <script>
+      const API = "/tts";
+
+      // ============ DATA ============
+      const voiceList = [
+        ["hi-IN-MadhurNeural", "Madhur — Hindi (Male)"],
+        ["hi-IN-SwaraNeural", "Swara — Hindi (Female)"],
+        ["en-IN-PrabhatNeural", "Prabhat — Indian English (M)"],
+        ["en-IN-NeerjaNeural", "Neerja — Indian English (F)"],
+        ["en-US-GuyNeural", "Guy — US English (Male)"],
+        ["en-US-AriaNeural", "Aria — US English (Female)"],
+        ["en-GB-RyanNeural", "Ryan — UK English (Male)"],
+        ["en-GB-SoniaNeural", "Sonia — UK English (Female)"],
+      ];
+
+      const styles = {
+        normal: { name: "🎙️ Normal", voice: null, rate: 0, pitch: 0 },
+        horror: {
+          name: "👻 Horror — halki",
+          voice: null,
+          rate: -10,
+          pitch: -15,
+        },
+        horror2: {
+          name: "🧟 Horror — extreme",
+          voice: null,
+          rate: -25,
+          pitch: -35,
+        },
+        whisper: {
+          name: "🤫 Whisper",
+          voice: null,
+          rate: -10,
+          pitch: 5,
+          volume: -60,
+        },
+        comedy: { name: "😄 Comedy", voice: null, rate: 20, pitch: 10 },
+        cartoon: { name: "🐭 Cartoon", voice: null, rate: 10, pitch: 40 },
+        kid: {
+          name: "🧒 Kid (EN)",
+          voice: "en-US-AnaNeural",
+          rate: 5,
+          pitch: 10,
+        },
+        anime: { name: "⚔️ Anime", voice: null, rate: 15, pitch: 20 },
+        narrator: { name: "📖 Narrator", voice: null, rate: -15, pitch: -8 },
+        robot: { name: "🤖 Robot", voice: null, rate: -15, pitch: -30 },
+      };
+
+      const sampleTexts = [
+        'Raat ke theek teen baje... dari ke paas se ek awaaz aayi — "Abhi toh main aayi hoon... aur ab koi nahi bachega."',
+        "What's up everyone, welcome back to the channel! Today we're testing something you have NEVER seen before — so make sure you watch till the end!",
+        "Namaste doston! Aaj sirf aaj ke liye — VoiceForge pe 50% off. Apni pehli professional voiceover abhi banayein, bilkul free!",
+      ];
+
+      // ============ DOM ============
+      const textInput = document.getElementById("text");
+      const counter = document.getElementById("counter");
+      const voiceSelect = document.getElementById("voiceSelect");
+      const rateInput = document.getElementById("rate");
+      const pitchInput = document.getElementById("pitch");
+      const genBtn = document.getElementById("genBtn");
+      const dlBtn = document.getElementById("dlBtn");
+      const player = document.getElementById("player");
+      const output = document.getElementById("output");
+      const statusEl = document.getElementById("status");
+
+      // ============ BUILD UI ============
+      voiceList.forEach(([id, name]) => {
+        const o = document.createElement("option");
+        o.value = id;
+        o.textContent = name;
+        voiceSelect.appendChild(o);
+      });
+
+      let currentStyle = "normal";
+      const chipsBox = document.getElementById("chips");
+      Object.entries(styles).forEach(([k, s]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (k === "normal" ? " active" : "");
+        b.textContent = s.name;
+        b.onclick = () => {
+          currentStyle = k;
+          document
+            .querySelectorAll(".chip")
+            .forEach((x) => x.classList.toggle("active", x === b));
+          rateInput.value = s.rate;
+          pitchInput.value = s.pitch;
+          refreshSliderLabels();
+        };
+        chipsBox.appendChild(b);
+      });
+
+      document.querySelectorAll(".sample").forEach((btn) => {
+        btn.onclick = () => {
+          textInput.value = sampleTexts[+btn.dataset.s];
+          updateCounter();
+          textInput.focus();
+        };
+      });
+
+      // ============ HELPERS ============
+      function refreshSliderLabels() {
+        const rv = rateInput.value,
+          pv = pitchInput.value;
+        document.getElementById("rateVal").textContent =
+          (rv > 0 ? "+" : "") + rv + "%";
+        document.getElementById("pitchVal").textContent =
+          (rv !== null, (pv > 0 ? "+" : "") + pv + "Hz");
+      }
+      function updateCounter() {
+        counter.textContent =
+          textInput.value.length.toLocaleString() + " chars";
+      }
+      function setStatus(msg, type) {
+        statusEl.textContent = msg;
+        statusEl.className = "status" + (type ? " " + type : "");
+      }
+      let dotsTimer = null;
+      function setLoading(on) {
+        if (on) {
+          genBtn.disabled = true;
+          let d = 0;
+          dotsTimer = setInterval(() => {
+            d = (d + 1) % 4;
+            genBtn.textContent = "Generating" + ".".repeat(d);
+          }, 320);
+        } else {
+          clearInterval(dotsTimer);
+          genBtn.textContent = "Generate Voiceover";
+          genBtn.disabled = false;
+        }
+      }
+
+      textInput.addEventListener("input", updateCounter);
+      rateInput.oninput = refreshSliderLabels;
+      pitchInput.oninput = refreshSliderLabels;
+
+      // ============ GENERATE ============
+      let currentBlob = null;
+
+      async function generate() {
+        const text = textInput.value.trim();
+        if (!text) {
+          setStatus("Script khaali hai", "err");
+          textInput.focus();
+          return;
+        }
+
+        const s = styles[currentStyle] || styles.normal;
+        const rv = Number(rateInput.value),
+          pv = Number(pitchInput.value);
+        const rate = (rv >= 0 ? "+" : "") + rv + "%";
+        const pitch = (pv >= 0 ? "+" : "") + pv + "Hz";
+        const vol = s.volume ?? 0;
+        const volume = (vol >= 0 ? "+" : "") + vol + "%";
+        const voice = s.voice || voiceSelect.value;
+
+        setLoading(true);
+        setStatus("Generating...", "wait");
+
+        try {
+          const res = await fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, voice, rate, pitch, volume }),
+          });
+
+          if (!res.ok) {
+            let msg = "Server error (" + res.status + ")";
+            try {
+              const j = await res.json();
+              if (j.error) msg = j.error;
+            } catch (e2) {}
+            throw new Error(msg);
+          }
+
+          currentBlob = await res.blob();
+          player.src = URL.createObjectURL(currentBlob);
+          output.style.display = "block";
+          output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          player.play();
+          dlBtn.disabled = false;
+          setStatus("Done", "ok");
+        } catch (e) {
+          setStatus("Failed — " + e.message, "err");
+        }
+        setLoading(false);
+      }
+
+      genBtn.onclick = generate;
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          generate();
+        }
+      });
+
+      dlBtn.onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(currentBlob);
+        a.download = "voiceforge.mp3";
+        a.click();
+      };
+    </script>
+  </body>
+</html>
