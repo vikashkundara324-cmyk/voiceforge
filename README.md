@@ -13,7 +13,7 @@ Free AI voiceover generator with 10 voice styles. Hindi & English neural voices,
 ## Setup
 
 ```bash
-git clone https://github.com/<your-username>/voiceforge.git
+git clone https://github.com/vikashkundara324-cmyk/voiceforge.git
 cd voiceforge
 pip install -r requirements.txt
 python app.py
